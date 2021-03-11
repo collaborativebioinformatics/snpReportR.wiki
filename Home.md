@@ -48,8 +48,12 @@ Sys.setenv(RSTUDIO_PANDOC="/path/to/pandoc")
 ## Running SnpReportR
 Invoke the R script `VCF_report_rendering.R` to run SnpReportR once you have authenticated the gmail account to use and defined the location of the VCF files. Simply run the following command on the terminal (Mac OSX 10.14.6 tested, likely works on linux OS distributions).
 
+Step 3.
+
+- run the `VCF_report_rendering.R` script on the command line. 
+
 ```
-./VCF_report_rendering.R
+> ./VCF_report_rendering.R
 ```
 
 You can expect to render the Rmarkdown analysis HTML report, and have recipients receive the email with the HTML report as an attachment. Estimated time per VCF file is approximately 2 min. The `VCF_report_rendering.R` script will be updated to have parallelization of rending and sending the emails using `foreach` R package in the next version (*To Do*). 
