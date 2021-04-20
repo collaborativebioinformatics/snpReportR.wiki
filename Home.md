@@ -12,48 +12,59 @@ SnpReportR requires an annotated .vcf file containing fields X, Y, and Z, as gen
 
 Currently supported VCF files are from version 2.5.0 of the [CTAT Mutations Pipeline](https://github.com/NCIP/ctat-mutations/wiki). There is a companion [CTAT Mutations WDL workflow](https://github.com/collaborativebioinformatics/expressed-variant-impact) developed for the DNAnexus cloud platform for easily producing the necessary VCF files from RNA-seq.
 
-### Configuration file
+### Configuration 
 
-Before running SnpReportR, edit the configuration file, config.txt, to direct SnpReportR to the directory containing the SnpReportR program files, the annotated .vcf file, and the output directory. See the example configuration file, below.  
-[configuration file example .jpeg here]
-
-Step 1. 
-
+Step 0.
+Before running SnpReportR, follow the directions to authenticate usage for `gmailr` package. 
+ 
 - configure [`gmailR`](https://cran.r-project.org/web/packages/gmailr/index.html) package according to quickstart instructions
 
+### Set-up the Analysis directory. 
+
+Step1. 
+
+1A. Define your sample name IDs for each VCF file and prepare the VCF data objects according to the script `DATASET.R` in the `data-raw` directory. This will produce the input files that are formatted properly for the analysis. You can look at example inputs that come with the R package: sample_names, counts_results, degs_results, and the VCF objects can be found using the code below.
+
+```
+snpReportR::sample_names[1]
+vcf_obj <- get(snpReportR::sample_names[1])
+str(vcf_obj)
+
+head(snpReportR::counts_results)
+```
+
+1B. Run the `snpReportR::setup()` function with the your sample file names.
+
+```
+library(snpReportR)
+setup(sample_names=sample_names, counts_results="counts_results",degs_results="degs_results", directory="my_reports")
+```
 
 ### VCF_report_rendering.R
-The VCF_report_rendering.R R script must be edited to include the location of the configuration file.(*To Do*)
+
+The set-up script will produce a new directory for the output reports, and it will include an R script with the name `{DATE}_VCF_report_rendering.R` in the directory, where {DATE} in the date the `setup()` was run. This allows for increased reproducibility in the pipeline. 
+
+The `{DATE}_VCF_report_rendering.R` script must be edited to include the sender and recipients email addresses. 
 
 Step 2. 
 
--  open `VCF_report_rendering.R` to edit the following lines below. 
+-  open `{DATE}_VCF_report_rendering.R` to edit the following lines below. 
 
 ```
-#temporary instructions. Will become config file or .Renviron(possibly?) file soon. 
-
-#Edit this if vcf file suffix is different. Keep all data files in Data/. 
-#Could use symlinks in Data/ directory if you need to host data on a separate drive. 
-files <- dir("Data", pattern="wAnnot.vcf.gz", full.names = TRUE, recursive = T)
-
 #Email Config
 sender         <- 'my_email@gmail.com'
 recipients     <- c('person2@gmail.com','person2@gmail.com','person2@gmail.com') #should work for other email hosts need to test
-
-#Rmarkdown Config
-Sys.setenv(RSTUDIO_PANDOC="/path/to/pandoc")
-
 ```
 
 ## Running SnpReportR
-Invoke the R script `VCF_report_rendering.R` to run SnpReportR once you have authenticated the gmail account to use and defined the location of the VCF files. Simply run the following command on the terminal (Mac OSX 10.14.6 tested, likely works on linux OS distributions).
+Invoke the R script `{DATE}_VCF_report_rendering.R` to run SnpReportR once you have authenticated the gmail account to use and defined the sample names associated with the VCF data objects (step1). Simply run the following command on the terminal (Mac OSX 10.16.7 tested).
 
 Step 3.
 
-- run the `VCF_report_rendering.R` script on the command line. 
+- run the `{DATE}_VCF_report_rendering.R` script interactively in Rstudio by running the script on the console. 
 
 ```
-> ./VCF_report_rendering.R
+source("my_reports/{DATE}_VCF_report_rendering.R")
 ```
 
 You can expect to render the Rmarkdown analysis HTML report, and have recipients receive the email with the HTML report as an attachment. Estimated time per VCF file is approximately 2 min. The `VCF_report_rendering.R` script will be updated to have parallelization of rending and sending the emails using `foreach` R package in the next version (*To Do*). 
